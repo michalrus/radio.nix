@@ -44,7 +44,7 @@ while true; do
     while true; do
       start=$SECONDS
       rc=0
-      mpv --user-agent="$user_agent" --no-ytdl --no-resume-playback "$track_url" || rc=$?
+      mpv --user-agent="$user_agent" --no-ytdl --no-resume-playback --pause=no "$track_url" || rc=$?
       if ((rc == 0)); then break; fi
       if ((rc == 4)); then exit "$rc"; fi
       if ((SECONDS - start > 60)); then

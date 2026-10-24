@@ -113,6 +113,7 @@ while true; do
       --user-agent="$user_agent" \
       --no-ytdl \
       --no-resume-playback \
+      --pause=no \
       "$stream_url"
   done <<<"$track_list"
 done

@@ -126,6 +126,7 @@ while true; do
     --user-agent="$user_agent" \
     --no-ytdl \
     --no-resume-playback \
+    --pause=no \
     --loop-playlist=inf \
     "$stream_url" || rc=$?
   # Exit on success (0) or signal quit (4)

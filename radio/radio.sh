@@ -52,6 +52,7 @@ play_stream() {
     --user-agent="$user_agent"
     --no-ytdl
     --no-resume-playback
+    --pause=no
     --loop-playlist=inf
     --script="$mpv_mute_script"
   )
@@ -71,7 +72,7 @@ play_stream() {
 
   local cmd
   if [ -n "$mpv_override" ] && [ "$mpv_override" != "null" ]; then
-    cmd=("$mpv_override" --loop-playlist=inf "${urls[@]}")
+    cmd=("$mpv_override" --pause=no --loop-playlist=inf "${urls[@]}")
   else
     cmd=(mpv "${mpv_args[@]}" "${urls[@]}")
   fi
@@ -140,9 +141,9 @@ play_youtube_channel() {
 
       local cmd
       if [ -n "$mpv_override" ] && [ "$mpv_override" != "null" ]; then
-        cmd=("$mpv_override" "$video_url")
+        cmd=("$mpv_override" --pause=no "$video_url")
       else
-        cmd=(mpv --no-resume-playback --ytdl-format=bestaudio --user-agent="$user_agent" "$video_url")
+        cmd=(mpv --no-resume-playback --pause=no --ytdl-format=bestaudio --user-agent="$user_agent" "$video_url")
       fi
 
       local rc=0

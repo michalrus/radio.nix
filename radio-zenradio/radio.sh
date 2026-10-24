@@ -133,6 +133,7 @@ while true; do
       --user-agent="$user_agent" \
       --no-ytdl \
       --no-resume-playback \
+      --pause=no \
       "$track_url" || rc=$?
 
     # Pressing 'q' (rc 0) skips to the next track; Ctrl-C / a signal quits.
