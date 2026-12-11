@@ -23,8 +23,24 @@ if [ -z "$genre_state" ]; then
   exit 1
 fi
 
-channel=$(<<<"$genre_state" jq -r '.content.genrePageData | (.channels + [.featuredChannel]) | .[] | (.name + "   \t" + (.description | gsub("\n"; "")))' | column -t -s $'\t' | sort | sk --no-sort | sed -r 's|^(.*)   .*$|\1|g ; s|\s*$||g')
-channel_id=$(<<<"$genre_state" jq -r --arg channel "$channel" '.content.genrePageData | (.channels + [.featuredChannel]) | .[] | select(.name == $channel) | ._id["$oid"]')
+channels=$(<<<"$genre_state" jq -c '
+  .content
+  | [
+      .genrePageData.channels[]?,
+      .genrePageData.featuredChannel,
+      .holidayMoodsData[]?.channels[]?
+    ]
+  | map(select(. != null))
+  | unique_by(._id["$oid"])
+')
+
+if ! <<<"$channels" jq -e 'length > 0' >/dev/null; then
+  echo >&2 "fatal: no channels found for $genre"
+  exit 1
+fi
+
+channel=$(<<<"$channels" jq -r '.[] | (.name + "   \t" + ((.description // "") | gsub("\n"; "")))' | column -t -s $'\t' | sort | sk --no-sort | sed -r 's|^(.*)   .*$|\1|g ; s|\s*$||g')
+channel_id=$(<<<"$channels" jq -r --arg channel "$channel" '.[] | select(.name == $channel) | ._id["$oid"]')
 
 while true; do
   channel_json=$(curl --http1.1 -A "$user_agent" -fsSL "https://www.accuradio.com/playlist/json/${channel_id}/")
